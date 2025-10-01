@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Manage Prescriptions - PharmaCare</title>
+
+  <!-- Bootstrap 5.3.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <!-- Tailwind for utility (optional) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+  <style>
+    /* Background video setup */
+    #bg-video {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -1;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: transparent;
+    }
+
+    /* Page heading */
+    h2.page-heading {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background:rgb(36, 21, 150);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Transparent cards */
+    .prescription-card {
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      cursor: pointer;
+      transition: all 0.3s ease-in-out;
+      text-align: center;
+      height: 100%;
+      backdrop-filter: blur(6px);
+    }
+
+    .prescription-card:hover {
+      transform: translateY(-4px);
+      border-left: 5px solid #0d6efd;
+    }
+
+    .patient-name {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #0d6efd;
+    }
+
+    .price-tag {
+      color: #dc3545;
+      font-weight: 600;
+    }
+
+    .generate-btn {
+      background-color: #28a745;
+      color: white;
+      font-weight: bold;
+      padding: 8px 20px;
+      border-radius: 8px;
+      margin-top: 20px;
+      border: none;
+      transition: all 0.3s ease;
+    }
+
+    .generate-btn:hover {
+      background-color: #218838;
+    }
+
+    .total-highlight {
+      color: #dc3545 !important;
+      font-weight: bold;
+      font-size: 1.5rem;
+      background-color: rgba(255, 0, 0, 0.1);
+      padding: 8px 12px;
+      border-radius: 8px;
+      display: inline-block;
+    }
+
+    /* Glassmorphism modal styling - updated to match card transparency */
+    .modal-content {
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.85) !important;
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+      color: black; /* ensure readability */
+    }
+
+    .modal-header {
+      border-bottom: none;
+      background: linear-gradient(to right, rgba(13,110,253,0.85), rgba(23,162,184,0.85));
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-header.bg-success {
+      background: linear-gradient(to right, rgba(40,167,69,0.85), rgba(25,135,84,0.85)) !important;
+    }
+
+    .modal-body p {
+      font-size: 1rem;
+      color: black;
+    }
+
+    /* Loading modal style - match card transparency */
+    #loadingModal .modal-content {
+      background: rgba(255, 255, 255, 0.85) !important;
+      backdrop-filter: blur(6px);
+      border-radius: 12px;
+      color: black;
+    }
+
+    #loadingModal p {
+      color: black;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Background Video -->
+<video autoplay muted loop id="bg-video">
+  <source src="../videos/7089365-uhd_3840_2160_25fps (1).mp4" type="video/mp4">
+  Your browser does not support HTML5 video.
+</video>
+
+<div class="container py-5">
+  <h2 class="page-heading text-center mb-4">Manage Prescriptions</h2>
+  <div class="row g-4 justify-content-center" id="prescriptionList">
+    <!-- Cards added via JS -->
+  </div>
+</div>
+
+<!-- Prescription Modal -->
+<div class="modal fade" id="prescriptionModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content rounded-4">
+      <div class="modal-header text-white">
+        <h5 class="modal-title"><i class="fas fa-notes-medical me-2"></i>Prescription Details</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <h4 class="patient-name mb-3" id="modalPatient"></h4>
+        <p><strong><i class="fas fa-user-md me-2 text-primary"></i>Doctor:</strong> <span id="modalDoctor"></span></p>
+        <p><strong><i class="fas fa-stethoscope me-2 text-info"></i>Problem:</strong> <span id="modalProblem"></span></p>
+        <hr>
+        <div id="medicineList" class="mt-3"></div>
+        <button class="generate-btn" id="generateBtn"><i class="fas fa-file-invoice-dollar me-2"></i>Generate Bill</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading Modal -->
+<div class="modal fade" id="loadingModal" tabindex="-1">
+  <div class="modal-dialog modal-sm modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-body text-center">
+        <div class="spinner-border text-success" role="status"></div>
+        <p class="mt-3">Generating Bill...</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bill Modal -->
+<div class="modal fade" id="billModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content rounded-4">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title"><i class="fas fa-receipt me-2"></i>Final Bill</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <h4 class="patient-name mb-3" id="billPatient"></h4>
+        <p><strong>Doctor:</strong> <span id="billDoctor"></span></p>
+        <p><strong>Problem:</strong> <span id="billProblem"></span></p>
+        <ul class="list-group mb-3" id="billMedicines"></ul>
+        <p class="total-highlight">Total Price: ₹<span id="totalPrice">0</span></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap Bundle JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  window.onload = function () {
+    const prescriptions = [
+      { patient: "John Doe", doctor: "Dr. Smith", problem: "Fever and headache", medicines: [{ name: "Paracetamol", price: 25 }, { name: "Ibuprofen", price: 40 }] },
+      { patient: "Aisha Patel", doctor: "Dr. Nair", problem: "Cold & Cough", medicines: [{ name: "Cetrizine", price: 15 }, { name: "Dolo 650", price: 20 }, { name: "Levocetirizine", price: 30 }] },
+      { patient: "Michael Johnson", doctor: "Dr. Williams", problem: "Back Pain", medicines: [{ name: "Diclofenac", price: 45 }, { name: "Pantoprazole", price: 35 }] },
+      { patient: "Sophia Lee", doctor: "Dr. Kim", problem: "Seasonal Allergies", medicines: [{ name: "Loratadine", price: 25 }, { name: "Montelukast", price: 50 }] },
+      { patient: "Rajesh Kumar", doctor: "Dr. Mehta", problem: "Stomach Infection", medicines: [{ name: "Ofloxacin", price: 60 }, { name: "Ornidazole", price: 55 }] },
+      { patient: "Emily Davis", doctor: "Dr. Parker", problem: "Anxiety & Insomnia", medicines: [{ name: "Alprazolam", price: 80 }, { name: "Melatonin", price: 45 }] }
+    ];
+
+    let currentPrescription = null;
+    const prescriptionList = document.getElementById("prescriptionList");
+
+    prescriptions.forEach((p, index) => {
+      const col = document.createElement("div");
+      col.className = "col-sm-6 col-md-4 d-flex";
+      col.innerHTML = `
+        <div class="prescription-card w-100" data-index="${index}">
+          <div class="patient-name">${p.patient}</div>
+          <div><strong>Doctor:</strong> ${p.doctor}</div>
+          <div><strong>Problem:</strong> ${p.problem}</div>
+        </div>
+      `;
+      prescriptionList.appendChild(col);
+    });
+
+    prescriptionList.addEventListener('click', function (e) {
+      const card = e.target.closest('.prescription-card');
+      if (!card) return;
+      const index = parseInt(card.dataset.index);
+      showPrescription(index);
+    });
+
+    function showPrescription(index) {
+      currentPrescription = prescriptions[index];
+      document.getElementById("modalPatient").textContent = currentPrescription.patient;
+      document.getElementById("modalDoctor").textContent = currentPrescription.doctor;
+      document.getElementById("modalProblem").textContent = currentPrescription.problem;
+
+      const list = document.getElementById("medicineList");
+      list.innerHTML = "";
+      currentPrescription.medicines.forEach((med, i) => {
+        const item = document.createElement("div");
+        item.className = "form-check d-flex justify-content-between align-items-center mb-2";
+        item.innerHTML = `
+          <div>
+            <input class="form-check-input" type="checkbox" id="med-${i}" checked>
+            <label class="form-check-label ms-2" for="med-${i}">${med.name}</label>
+          </div>
+          <span class="price-tag">₹${med.price}</span>
+        `;
+        list.appendChild(item);
+      });
+
+      new bootstrap.Modal(document.getElementById("prescriptionModal")).show();
+    }
+
+    document.getElementById("generateBtn").addEventListener("click", function () {
+      const checkboxes = document.querySelectorAll("#medicineList input[type=checkbox]");
+      const approved = [];
+      checkboxes.forEach((cb, i) => {
+        if (cb.checked) approved.push(currentPrescription.medicines[i]);
+      });
+
+      bootstrap.Modal.getInstance(document.getElementById("prescriptionModal")).hide();
+      const loadingModal = new bootstrap.Modal(document.getElementById("loadingModal"));
+      loadingModal.show();
+
+      setTimeout(() => {
+        loadingModal.hide();
+        document.getElementById("billPatient").textContent = currentPrescription.patient;
+        document.getElementById("billDoctor").textContent = currentPrescription.doctor;
+        document.getElementById("billProblem").textContent = currentPrescription.problem;
+
+        const billList = document.getElementById("billMedicines");
+        billList.innerHTML = "";
+        let total = 0;
+        approved.forEach(med => {
+          total += med.price;
+          billList.innerHTML += `
+            <li class="list-group-item d-flex justify-content-between">
+              ${med.name}
+              <span class="price-tag">₹${med.price}</span>
+            </li>
+          `;
+        });
+
+        document.getElementById("totalPrice").textContent = total;
+        new bootstrap.Modal(document.getElementById("billModal")).show();
+      }, 3000);
+    });
+  };
+</script>
+
+</body>
+</html>

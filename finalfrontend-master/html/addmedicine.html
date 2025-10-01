@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Add Medicine - PharmaCare</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome -->
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-color: #0c111f;
+    }
+    .video-background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -1;
+      filter: blur(1px) brightness(0.6);
+    }
+    .navbar-custom {
+      background: rgba(0, 51, 102, 0.8);
+      backdrop-filter: blur(10px);
+      padding: 10px 40px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .navbar-custom a { color: white; text-decoration: none; margin: 0 15px; font-weight: 600; }
+    .navbar-left { font-size: 1.3rem; font-weight: 700; color: white; margin-bottom: 10px; }
+    .nav-links { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; justify-content: center; }
+    .logout-btn {
+      background-color: rgba(34, 67, 158, 0.9);
+      color: #000000;
+      border: 2px solid #003366;
+      font-weight: 600;
+      padding: 8px 18px;
+      border-radius: 999px;
+      text-decoration: none;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+    .logout-btn:hover { background-color: #0d1219; color: #001a33; transform: scale(1.05); }
+    .form-container {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 30px;
+      padding: 50px;
+      max-width: 960px;
+      margin: auto;
+      margin-top: 140px;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(40px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+      z-index: 2;
+      animation: fadeIn 0.6s ease-out;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    .form-title { font-size: 2.6rem; font-weight: 700; color: #ffffff; text-align: center; margin-bottom: 40px; text-shadow: 0 2px 5px rgba(0,0,0,0.4); }
+    .form-label { font-weight: 600; color: #eeeeee; }
+    .form-control, .form-select { border-radius: 14px; padding: 14px 18px; font-size: 1rem; background: rgba(255, 255, 255, 0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); transition: 0.3s ease; }
+    .form-control::placeholder { color: #d3d3d3; }
+    .form-control:focus, .form-select:focus { border-color: #66b2ff; box-shadow: 0 0 0 4px rgba(102, 178, 255, 0.2); background: rgba(255, 255, 255, 0.2); color: #fff; }
+    .form-select option { background-color: #333; color: #fff; }
+    .btn-submit { background: linear-gradient(to right, #108922, #0a6c1d); color: white; padding: 14px 40px; font-weight: 600; font-size: 1rem; border-radius: 14px; transition: all 0.3s ease; box-shadow: 0 8px 24px rgba(16, 137, 34, 0.3); border: none; }
+    .btn-submit:hover { background: linear-gradient(to right, #0f7e20, #095c18); transform: translateY(-2px) scale(1.02); }
+  </style>
+</head>
+<body>
+
+  <!-- Background Video -->
+  <video autoplay muted loop class="video-background">
+    <source src="../videos/26732-360259372.mp4" type="video/mp4">
+    Your browser does not support the video tag.
+  </video>
+
+  <!-- Navbar -->
+  <div class="navbar-custom">
+    <div class="navbar-left">Pharma<span style="color: #66ccff">Care</span></div>
+    <div class="nav-links">
+      <a href="#">Home</a>
+      <a href="#">About</a>
+      <a href="#">Services</a>
+      <a href="#">Contact</a>
+      <a href="index.html" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <div class="form-container">
+    <h2 class="form-title">Add New Medicine</h2>
+    <form id="medicineForm">
+      <div class="row g-4">
+        <div class="col-md-6">
+          <label for="medicineName" class="form-label">Medicine Name</label>
+          <input type="text" class="form-control" id="medicineName" placeholder="e.g., Paracetamol">
+        </div>
+        <div class="col-md-6">
+          <label for="brand" class="form-label">Brand</label>
+          <input type="text" class="form-control" id="brand" placeholder="e.g., Crocin">
+        </div>
+        <div class="col-md-6">
+          <label for="price" class="form-label">Price (₹)</label>
+          <input type="number" class="form-control" id="price" placeholder="e.g., 25.00" min="0">
+        </div>
+        <div class="col-md-6">
+          <label for="quantity" class="form-label">Quantity</label>
+          <input type="number" class="form-control" id="quantity" placeholder="e.g., 100" min="1">
+        </div>
+        <div class="col-md-6">
+          <label for="expiry" class="form-label">Expiry Date</label>
+          <input type="date" class="form-control" id="expiry">
+        </div>
+        <div class="col-md-6">
+          <label for="category" class="form-label">Category</label>
+          <select class="form-select" id="category">
+            <option selected disabled>Select Category</option>
+            <option>Tablet</option>
+            <option>Capsule</option>
+            <option>Syrup</option>
+            <option>Injection</option>
+            <option>Ointment</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="col-12">
+          <label for="description" class="form-label">Description (Optional)</label>
+          <textarea class="form-control" id="description" rows="3" placeholder="Any notes, dosage or usage..."></textarea>
+        </div>
+      </div>
+      <div class="text-center mt-5">
+        <button type="submit" class="btn btn-submit">Add Medicine</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- JS -->
+  <script src="../js/script.js"></script>
+</body>
+</html>
